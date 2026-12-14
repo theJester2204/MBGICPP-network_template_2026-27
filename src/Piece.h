@@ -14,6 +14,8 @@ class Piece
 		void setOrigin(sf::Vector2i _origin) { origin = _origin; }
 		void setDestination(sf::Vector2i _destination) { destination = _destination; }
 
+		int team = 0;
+
 	private:
 		int player;
 		sf::Sprite sprite;

@@ -41,7 +41,20 @@ bool Game::init()
 
 void Game::update(float dt)
 {
-
+    std::vector<Move> moves = board->update();
+    if (!moves.empty())
+    {
+        if (server != nullptr)
+        {
+            sf::Packet packet = server->packData("", moves.back().origin, moves.back().destination);
+            server->send_move(packet);
+        }
+        if (client != nullptr)
+        {
+            sf::Packet packet = client->packData("", moves.back().origin, moves.back().destination);
+            server->send_move(packet);
+        }
+    }
 }
 
 void Game::render()

@@ -7,9 +7,15 @@ Board::Board(sf::RenderWindow& _window) : window(_window)
     current_turn = 0;
 }
 
-void Board::update()
+std::vector<Move> Board::update()
 {
-
+    std::vector<Move> to_send;
+    if (!moves.empty())
+    {
+        to_send.emplace_back(moves.back());
+        moves.clear();
+    }
+    return to_send;
 }
 
 void Board::init()
@@ -74,7 +80,7 @@ void Board::init()
     players.emplace_back(std::make_unique<Player>(BLACK));
 
     // Add the fox (red) piece and place it in position 3,7 on the board
-    players[RED]->addPiece(std::make_shared<Piece>(*piece_textures[RED], RED, piece_size_target, piece_origin));
+    players[RED]->addPiece(std::make_shared<Piece>(*piece_textures[RED], RED, piece_size_target, piece_origin), 1);
     grid[3 + 7 * grid_size.x]->dropPiece(players[RED]->getPieces().back());
 
     // Add the hound (black) pieces and place them on the light squares along the top row
@@ -91,8 +97,9 @@ void Board::init()
 
 void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
+    std::cout << current_turn << std::endl;
     if (hover_tile != nullptr && hover_tile->getPiece() != nullptr)
-    {
+    { 
         if (hover_tile->getPiece()->getPlayerID() == current_turn)
         {
             hover_tile->clicked(event, held_piece);
@@ -127,6 +134,10 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
                 std::cout << "Piece moved from (" << piece->getOrigin().x << "," << piece->getOrigin().y
                     << ") to (" << piece->getDestination().x << "," << piece->getDestination().y << ")." << std::endl;
                 //If the piece has been placed, and it's not where it came from, end the turn
+                Move new_move;
+                new_move.origin = static_cast<sf::Vector2f>(piece->getOrigin());
+                new_move.destination = static_cast<sf::Vector2f>(piece->getDestination());
+                moves.push_back(new_move);
                 endTurn();
             }
         }
@@ -215,5 +226,16 @@ void Board::endTurn()
     if (current_turn >= players.size())
     {
         current_turn = 0;
+    }
+}
+
+void Board::moveByCoords(sf::Vector2f origin, sf::Vector2f destination)
+{
+    //get piece at
+    if (grid[origin.x + origin.y * grid_size.x].get()->getPiece() != nullptr)
+    {
+        //move piece to
+        grid[origin.x + origin.y * grid_size.x].get()->movePiece(*grid[destination.x + destination.y * grid_size.x]);
+        endTurn();
     }
 }

@@ -3,6 +3,7 @@
 #include <vector>
 #include "Tile.h"
 #include "Player.h"
+#include "Move.h"
 
 enum Colour // This ordering is important!
 {
@@ -16,11 +17,14 @@ public:
 	Board(sf::RenderWindow& _window);
 	void init();
 	void render();
-	void update();
+	std::vector<Move> update();
 	void mouseButtonPressed(const sf::Event::MouseButtonPressed* event);
 	void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void endTurn();
+	void moveByCoords(sf::Vector2f origin, sf::Vector2f destination);
+
+	std::vector<Move> moves;
 
 private:
 	sf::RenderWindow& window;

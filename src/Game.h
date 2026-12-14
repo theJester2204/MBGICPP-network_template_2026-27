@@ -5,6 +5,7 @@
 #include "Board.h"
 #include "Server.h"
 #include "Client.h"
+#include "Move.h"
 
 class Game
 {
@@ -22,6 +23,8 @@ class Game
 
 	std::unique_ptr<Server> server;
 	std::unique_ptr<Client> client;
+
+	int players_joined;
 
 	sf::Font Font;
 	sf::Text Host_Button = sf::Text(Font, "NULL", 35);

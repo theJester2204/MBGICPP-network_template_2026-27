@@ -1,5 +1,15 @@
 #include "Client.h"
 
+Client::Client()
+{
+
+}
+
+Client::Client(std::shared_ptr<Board> _board) : board(_board)
+{
+
+}
+
 void Client::connect()
 {
 	if (socket == nullptr)
@@ -26,9 +36,11 @@ void Client::input()
 		std::getline(std::cin, str);
 		std::cin.clear();
 
+		sf::Packet packet = packData(str);
+
 		if (connected)
 		{
-			socket->send(reinterpret_cast<char*>(str.data()), str.length());
+			socket->send(packet);
 		}
 	}
 }
@@ -45,7 +57,13 @@ void Client::run()
 		while (connected)
 		{
 			std::size_t recieved;
-			sf::Socket::Status status = socket->receive(static_buffer, 1028, recieved);
+			sf::Packet packet;
+			sf::Socket::Status status = socket->receive(packet);
+
+			std::string string;
+			sf::Vector2f origin;
+			sf::Vector2f destination;
+			unpackData(packet, string, origin, destination);
 
 			if (status == sf::Socket::Status::Disconnected)
 			{
@@ -56,10 +74,28 @@ void Client::run()
 			}
 			else
 			{
-				if (recieved < 1028) static_buffer[recieved] = '\0';
-				std::cout << static_buffer << std::endl;
+				if (string.length() > 0) std::cout << string << std::endl;
 			}
 
 		}
+	}
+}
+
+sf::Packet Client::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination) const
+{
+	sf::Packet packet;
+	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
+	return packet;
+}
+
+void Client::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
+{
+	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
+}
+void Client::send_move(sf::Packet packet)
+{
+	if (connected)
+	{
+		socket->send(packet);
 	}
 }

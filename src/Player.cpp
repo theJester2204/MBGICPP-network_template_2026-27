@@ -8,9 +8,10 @@ Player::Player(int id, std::vector<std::shared_ptr<Piece>> _pieces)
 
 Player::~Player(){}
 
-void Player::addPiece(std::shared_ptr<Piece> _piece)
+void Player::addPiece(std::shared_ptr<Piece> _piece, int team)
 {
 	pieces.push_back(_piece);
+	_piece.get()->team = team;
 }
 
 void Player::addPieces(std::vector<std::shared_ptr<Piece>> _pieces)

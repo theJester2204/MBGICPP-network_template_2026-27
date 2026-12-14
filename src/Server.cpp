@@ -1,5 +1,15 @@
 #include "Server.h"
 
+Server::Server()
+{
+
+}
+
+Server::Server(std::shared_ptr<Board> _board) : board(_board)
+{
+
+}
+
 void Server::init()
 {
 	if (listener == nullptr) 
@@ -56,10 +66,12 @@ void Server::input()
 		std::getline(std::cin, str);
 		std::cin.clear();
 
+		sf::Packet packet = packData(str);
+
 		std::lock_guard<std::mutex> lck(mutex);
 		for (std::unique_ptr<sf::TcpSocket>& connection : connections)
 		{
-			connection->send(reinterpret_cast<char*>(str.data()), str.length());
+			connection->send(packet);
 		}
 	}
 }
@@ -68,12 +80,15 @@ void Server::listen(sf::TcpSocket& c_socket)
 {
 	bool continue_receiving = true;
 
-	char data[1028];
-	std::size_t recieved;
-
 	while (continue_receiving)
 	{
-		sf::Socket::Status status = c_socket.receive(data, 1028, recieved);
+		sf::Packet packet;
+		sf::Socket::Status status = c_socket.receive(packet);
+
+		std::string string;
+		sf::Vector2f origin;
+		sf::Vector2f destination;
+		unpackData(packet, string, origin, destination);
 
 		if (status == sf::Socket::Status::Disconnected)
 		{
@@ -81,25 +96,52 @@ void Server::listen(sf::TcpSocket& c_socket)
 			std::cout << "disconnected" << std::endl;
 		}
 
-		if (recieved < 1028) data[recieved] = '\0';
-		relay(data, c_socket);
-
-		std::cout << reinterpret_cast<char*>(data) << std::endl;
+		if (string.length() > 0)
+		{
+			std::cout << string << std::endl;
+		}
+		if (origin.x >= 0 && destination.x >= 0)
+		{
+			std::lock_guard<std::mutex> lck(board_mutex);
+			board->moveByCoords(origin, destination);
+		}
+		relay(packet, c_socket);
 
 	}
 }
 
-void Server::relay(std::string buffer, sf::TcpSocket& c_socket)
+void Server::relay(sf::Packet packet, sf::TcpSocket& c_socket)
 {
-	char* message = reinterpret_cast<char*>(buffer.data());
-
 	std::lock_guard<std::mutex> lck(mutex);
 
 	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
 	{
 		if (connection->getRemotePort() != c_socket.getRemotePort())
 		{
-			connection->send(message, buffer.size());
+			connection->send(packet);
 		}
+	}
+}
+
+
+sf::Packet Server::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination) const
+{
+	sf::Packet packet;
+	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
+	return packet;
+}
+
+void Server::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
+{
+	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
+}
+
+void Server::send_move(sf::Packet packet)
+{
+	std::lock_guard<std::mutex> lck(mutex);
+
+	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
+	{
+		connection->send(packet);
 	}
 }
