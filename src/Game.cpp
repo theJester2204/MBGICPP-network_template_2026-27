@@ -19,6 +19,23 @@ bool Game::init()
     board = std::make_shared<Board>(window);
     board->init();   
 
+    if (!Font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf"))
+    {
+        std::cout << "font did not load \n";
+    }
+
+    // Host Button
+    Host_Button = (sf::Text(Font, "Host Game", 70));
+    Host_Button.setFillColor(sf::Color::White);
+    Host_Button.setPosition({ float(2 * window.getSize().x / 3), 100.f });
+
+
+    // Join Button
+    Join_Button = (sf::Text(Font, "Join Game", 70));
+    Join_Button.setFillColor(sf::Color::White);
+    Join_Button.setPosition({ float(2 * window.getSize().x / 3), 250.f });
+
+
     return true;
 }
 
@@ -30,11 +47,36 @@ void Game::update(float dt)
 void Game::render()
 {
     board->render();    
+    window.draw(Join_Button);
+    window.draw(Host_Button);
 }
 
 void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
+    sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
+
     board->mouseButtonPressed(event);
+    if (game_state == MENU)
+    {
+        if (Host_Button.getGlobalBounds().contains(click))
+        {
+            game_state = GAME;
+            std::cout << "Creating server" << std::endl;
+            server = std::make_unique<Server>();
+            server->init();
+            std::thread run_thread([&] {server->run(); });
+            run_thread.detach();
+        }
+        else if (Join_Button.getGlobalBounds().contains(click))
+        {
+            game_state = GAME;
+            std::cout << "Attempting to connect to server" << std::endl;
+            client = std::make_unique<Client>();
+            client->connect();
+            std::thread run_thread([&] {client->run(); });
+            run_thread.detach();
+        }
+    }
 }
 
 void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)

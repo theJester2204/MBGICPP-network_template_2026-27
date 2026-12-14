@@ -3,6 +3,8 @@
 
 #include <SFML/Graphics.hpp>
 #include "Board.h"
+#include "Server.h"
+#include "Client.h"
 
 class Game
 {
@@ -17,6 +19,16 @@ class Game
 	void keyPressed(const sf::Event::KeyPressed* event);
 	void keyReleased(const sf::Event::KeyReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
+
+	std::unique_ptr<Server> server;
+	std::unique_ptr<Client> client;
+
+	sf::Font Font;
+	sf::Text Host_Button = sf::Text(Font, "NULL", 35);
+	sf::Text Join_Button = sf::Text(Font, "NULL", 35);
+
+	enum states { MENU, GAME };
+	states game_state = MENU;
 
  private:
 	sf::RenderWindow& window;
