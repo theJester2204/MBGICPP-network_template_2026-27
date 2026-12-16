@@ -102,6 +102,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 		}
 		if (origin.x >= 0 && destination.x >= 0)
 		{
+			std::cout << "move recieved" << std::endl;
 			std::lock_guard<std::mutex> lck(board_mutex);
 			board->moveByCoords(origin, destination);
 		}

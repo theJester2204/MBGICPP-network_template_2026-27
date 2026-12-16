@@ -24,7 +24,7 @@ class Game
 	std::unique_ptr<Server> server;
 	std::unique_ptr<Client> client;
 
-	int players_joined;
+	int players_joined = 0;
 
 	sf::Font Font;
 	sf::Text Host_Button = sf::Text(Font, "NULL", 35);

@@ -2,6 +2,8 @@
 #include <SFML/Graphics.hpp>
 #include "Game.h"
 
+// if error lnk1168 use taskkill /F /IM NETWORK_fox_n_hounds.exe in admin cmd
+
 
 int main()
 {

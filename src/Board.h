@@ -26,6 +26,9 @@ public:
 
 	std::vector<Move> moves;
 
+	int player_number = 0;
+
+
 private:
 	sf::RenderWindow& window;
 
@@ -52,5 +55,5 @@ private:
 	std::shared_ptr<Piece> held_piece = nullptr;
 	std::shared_ptr<Tile> hover_tile = nullptr;
 
-	int current_turn;
+	int current_turn = 0;
 };

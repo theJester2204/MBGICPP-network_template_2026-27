@@ -75,7 +75,14 @@ void Client::run()
 			else
 			{
 				if (string.length() > 0) std::cout << string << std::endl;
+
+				if (origin.x >= 0 && destination.x >= 0)
+				{
+					std::cout << "move recieved" << std::endl;
+					board->moveByCoords(origin, destination);
+				}
 			}
+			std::cout << "move recieved" << std::endl;
 
 		}
 	}

@@ -97,10 +97,10 @@ void Board::init()
 
 void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
-    std::cout << current_turn << std::endl;
+    std::cout << current_turn << ", " << player_number << std::endl;
     if (hover_tile != nullptr && hover_tile->getPiece() != nullptr)
     { 
-        if (hover_tile->getPiece()->getPlayerID() == current_turn)
+        if (hover_tile->getPiece()->getPlayerID() == current_turn && current_turn == player_number)
         {
             hover_tile->clicked(event, held_piece);
         }
@@ -232,10 +232,11 @@ void Board::endTurn()
 void Board::moveByCoords(sf::Vector2f origin, sf::Vector2f destination)
 {
     //get piece at
-    if (grid[origin.x + origin.y * grid_size.x].get()->getPiece() != nullptr)
+    if (grid[origin.x + origin.y * grid_size.x]->getPiece() != nullptr)
     {
-        //move piece to
-        grid[origin.x + origin.y * grid_size.x].get()->movePiece(*grid[destination.x + destination.y * grid_size.x]);
+    //move piece to
+        grid[origin.x + origin.y * grid_size.x]->movePiece(*grid[destination.x + destination.y * grid_size.x]);
         endTurn();
     }
+    //std::cout << "grid position: " << grid[int(origin.x + origin.y * 8)]->getPiece()->team << std::endl;
 }

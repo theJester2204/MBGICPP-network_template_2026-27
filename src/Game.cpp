@@ -44,6 +44,7 @@ void Game::update(float dt)
     std::vector<Move> moves = board->update();
     if (!moves.empty())
     {
+        std::cout << "move sent" << std::endl;
         if (server != nullptr)
         {
             sf::Packet packet = server->packData("", moves.back().origin, moves.back().destination);
@@ -52,7 +53,7 @@ void Game::update(float dt)
         if (client != nullptr)
         {
             sf::Packet packet = client->packData("", moves.back().origin, moves.back().destination);
-            server->send_move(packet);
+            client->send_move(packet);
         }
     }
 }
@@ -77,6 +78,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             std::cout << "Creating server" << std::endl;
             server = std::make_unique<Server>();
             server->init();
+            server->board = board;
             std::thread run_thread([&] {server->run(); });
             run_thread.detach();
         }
@@ -86,8 +88,10 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             std::cout << "Attempting to connect to server" << std::endl;
             client = std::make_unique<Client>();
             client->connect();
+            client->board = board;
             std::thread run_thread([&] {client->run(); });
             run_thread.detach();
+            board->player_number = 1;
         }
     }
 }
